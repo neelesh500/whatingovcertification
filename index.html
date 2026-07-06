@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Application Center | WHATIN</title>
+    <!-- Fonts: Outfit (Headings) & Plus Jakarta Sans (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Exact whatin.in Original Dark Theme Colors */
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --accent-primary: #ffffff;
+            --accent-secondary: #a1a1aa;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(31, 31, 31, 0.62);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-hover-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --accent-gradient: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            --surface-light: #111111;
+
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-xxl: 30px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+            /* Exact whatin background gradient */
+            background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Animation Canvas Placeholder (like main site) */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: var(--font-heading);
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ----- Animations ----- */
+        @keyframes fadeInUpScale {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-reveal {
+            opacity: 0;
+            animation: fadeInUpScale 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.3s;
+        }
+
+        /* ----- Header ----- */
+        .page-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-weight: 850;
+            margin-bottom: 0.5rem;
+            /* Gradient Text matching whatin */
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ----- Dashboard Grid & Cards ----- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                max-width: 450px;
+                margin: 0 auto;
+            }
+        }
+
+        .dashboard-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xxl);
+            padding: 3rem 2rem;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .dashboard-card .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-xl);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .dashboard-card:hover .icon-wrapper {
+            background: var(--accent-gradient);
+            border-color: var(--accent-primary);
+            transform: scale(1.05);
+        }
+
+        .dashboard-card .icon-wrapper i {
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            transition: all 0.4s ease;
+        }
+
+        .dashboard-card:hover .icon-wrapper i {
+            color: var(--bg-primary);
+        }
+
+        .dashboard-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .dashboard-card h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: -0.5rem;
+        }
+
+        .dashboard-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-card .action-btn {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin-top: auto;
+            text-align: center;
+        }
+
+        .dashboard-card:hover .action-btn {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Whatin Canvas Background (Same as main site) -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="container animate-reveal delay-1">
+
+        <!-- Header -->
+        <div class="page-header">
+            <h1>Certificate Application Dashboard</h1>
+            <p>Select a certificate type below to proceed with your verification and online application.</p>
+        </div>
+
+        <!-- Dashboard Selection Grid -->
+        <div class="dashboard-grid animate-reveal delay-2">
+
+            <!-- Domicile Card -->
+            <a href="domicile.html" class="dashboard-card">
+                <div class="icon-wrapper">
+                    <i class="fas fa-house-chimney"></i>
+                </div>
+                <h3>Domicile Certificate</h3>
+                <h4>Mool Niwas Praman Patra</h4>
+                <p>Apply for local residence certification. Required for state level colleges, benefits, and local
+                    domicile verification.</p>
+                <div class="action-btn">Apply for Domicile</div>
+            </a>
+
+            <!-- Caste Card -->
+            <a href="caste.html" class="dashboard-card">
+                <div class="icon-wrapper">
+                    <i class="fas fa-users-rectangle"></i>
+                </div>
+                <h3>Caste Certificate</h3>
+                <h4>Jati Praman Patra</h4>
+                <p>Apply for reserves, OBC, SC, ST category certifications for educational and government recruitment
+                    services.</p>
+                <div class="action-btn">Apply for Caste</div>
+            </a>
+
+            <!-- Income Card -->
+            <a href="income.html" class="dashboard-card">
+                <div class="icon-wrapper">
+                    <i class="fas fa-indian-rupee-sign"></i>
+                </div>
+                <h3>Income Certificate</h3>
+                <h4>Aaye Praman Patra</h4>
+                <p>Apply for verifying your official annual family income. Crucial for UP scholarship applications and
+                    fee waivers.</p>
+                <div class="action-btn">Apply for Income</div>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Basic Starfield Background Animation (similar to whatin.in canvas effect) -->
+    <script>
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height, particles;
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.5,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5
+                });
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        animate();
+    </script>
+</body>
+
+</html>

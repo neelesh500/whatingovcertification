@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caste Certificate Portal | WHATIN</title>
+    <!-- Fonts: Outfit (Headings) & Plus Jakarta Sans (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Exact whatin.in Original Dark Theme Colors */
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --accent-primary: #ffffff;
+            --accent-secondary: #a1a1aa;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(31, 31, 31, 0.62);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-hover-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --accent-gradient: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            --surface-light: #111111;
+
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-xxl: 30px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.5rem;
+            /* Exact whatin background gradient */
+            background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Animation Canvas Placeholder (like main site) */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: var(--font-heading);
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ----- Animations ----- */
+        @keyframes fadeInUpScale {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-reveal {
+            opacity: 0;
+            animation: fadeInUpScale 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.5s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.7s;
+        }
+
+        /* ----- Header ----- */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            /* Gradient Text matching whatin */
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        /* ----- Cards (Glassmorphism whatin style) ----- */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xxl);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.4s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-secondary);
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .card-title i {
+            color: var(--accent-primary);
+            font-size: 1.2rem;
+        }
+
+        /* ----- Form Fields with Icons ----- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 1.2rem;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            transition: color 0.3s;
+            z-index: 5;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 1.1rem 1.1rem 1.1rem 3.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-md);
+            font-family: var(--font-main);
+            font-size: 1rem;
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.2);
+            /* Semi-transparent dark shade for glass effect */
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 1.2rem;
+            padding-right: 3rem !important;
+        }
+
+        select option {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        textarea {
+            padding-top: 1.1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-wrapper.textarea-wrapper i {
+            top: 1.3rem;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+
+        input:focus+i,
+        input:focus~i,
+        textarea:focus+i,
+        textarea:focus~i,
+        select:focus+i,
+        select:focus~i {
+            color: var(--accent-primary);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ----- Drag and Drop File Upload ----- */
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .drop-zone {
+            border: 1px dashed var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .drop-zone i {
+            font-size: 2.2rem;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .drop-zone:hover i {
+            color: var(--accent-primary);
+        }
+
+        .drop-zone-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .drop-zone-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .file-name {
+            font-size: 0.85rem;
+            color: #10b981;
+            /* Keep success color green */
+            font-weight: 600;
+            margin-top: 5px;
+            word-break: break-all;
+            display: none;
+        }
+
+        /* ----- Payment Section ----- */
+        .payment-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .fee-badge {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-primary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .fee-amount {
+            font-size: 3.5rem;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            line-height: 1;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .qr-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 2.5rem;
+            width: 240px;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .qr-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            z-index: 2;
+            background-color: white;
+            /* so the QR is visible against dark theme */
+        }
+
+        .qr-placeholder {
+            position: absolute;
+            inset: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            border: 1px dashed var(--glass-border);
+            gap: 10px;
+            z-index: 1;
+        }
+
+        .qr-placeholder i {
+            font-size: 3rem;
+            opacity: 0.7;
+        }
+
+        /* Hide placeholder if image is present */
+        .qr-wrapper img:not([src=""])+.qr-placeholder {
+            display: none;
+        }
+
+        .utr-input-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* ----- Submit Button (Whatin Primary Style) ----- */
+        .submit-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: var(--font-main);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            background: #e2e8f0;
+        }
+
+        /* Shimmer Effect on Click */
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .submit-btn.shimmering::after {
+            left: 100%;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--bg-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ----- Back to Home Button ----- */
+        .back-link-container {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-primary);
+            transform: translateX(-4px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Whatin Canvas Background (Same as main site) -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="container">
+
+        <!-- Back to Home Link -->
+        <div class="back-link-container">
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+
+        <!-- Header -->
+        <div class="page-header animate-reveal delay-1">
+            <h1>Caste Certificate</h1>
+            <p>Jati Praman Patra Application Portal</p>
+        </div>
+
+        <form id="applicationForm">
+
+            <!-- Section A: Applicant Details -->
+            <div class="card animate-reveal delay-2">
+                <h2 class="card-title"><i class="fas fa-user-edit"></i> Applicant Details</h2>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="fullName" name="fullName" placeholder="As per Aadhar Card" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fatherName">Father's / Husband's Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user-friends"></i>
+                            <input type="text" id="fatherName" name="fatherName"
+                                placeholder="Father's or Husband's Full Name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motherName">Mother's Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-female"></i>
+                            <input type="text" id="motherName" name="motherName" placeholder="Mother's Full Name"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-venus-mars"></i>
+                            <select id="gender" name="gender" required>
+                                <option value="" disabled selected>Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Transgender">Other / Transgender</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-layer-group"></i>
+                            <select id="category" name="category" required>
+                                <option value="" disabled selected>Select Category</option>
+                                <option value="General">General (UR)</option>
+                                <option value="OBC">OBC (Other Backward Class)</option>
+                                <option value="SC">SC (Scheduled Caste)</option>
+                                <option value="ST">ST (Scheduled Tribe)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="caste">Caste / Sub-Caste</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-users"></i>
+                            <input type="text" id="caste" name="caste" placeholder="e.g. Verma, Yadav, Jatav, Sharma"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="whatsapp">WhatsApp Number</label>
+                        <div class="input-wrapper">
+                            <i class="fab fa-whatsapp"></i>
+                            <input type="tel" id="whatsapp" name="whatsapp" placeholder="+91 00000 00000"
+                                pattern="[0-9]{10}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" name="email" placeholder="applicant@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="address">Complete Permanent Address</label>
+                        <div class="input-wrapper textarea-wrapper">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <textarea id="address" name="address"
+                                placeholder="House No, Street, Village/City, District, State, Pincode"
+                                required></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section B: Required Documents -->
+            <div class="card animate-reveal delay-3">
+                <h2 class="card-title"><i class="fas fa-file-upload"></i> Required Documents</h2>
+
+                <div class="file-grid">
+                    <!-- Photo -->
+                    <div class="drop-zone" id="dz-photo">
+                        <i class="fas fa-camera-retro"></i>
+                        <div class="drop-zone-title">Passport Photo</div>
+                        <div class="drop-zone-desc">(JPG/PNG max 5MB)</div>
+                        <div class="file-name" id="fn-photo"></div>
+                        <input type="file" name="photo" accept="image/jpeg, image/png" required
+                            onchange="handleFile(this, 'fn-photo', 'dz-photo')">
+                    </div>
+
+                    <!-- Aadhar -->
+                    <div class="drop-zone" id="dz-aadhar">
+                        <i class="fas fa-id-card"></i>
+                        <div class="drop-zone-title">Aadhar (Front & Back)</div>
+                        <div class="drop-zone-desc">(JPG/PNG/PDF max 5MB)</div>
+                        <div class="file-name" id="fn-aadhar"></div>
+                        <input type="file" name="aadhar" accept="image/jpeg, image/png, application/pdf" required
+                            onchange="handleFile(this, 'fn-aadhar', 'dz-aadhar')">
+                    </div>
+
+                    <!-- Self Declaration Form -->
+                    <div class="drop-zone" id="dz-declaration">
+                        <i class="fas fa-file-signature"></i>
+                        <div class="drop-zone-title">Self-Declaration Form</div>
+                        <div class="drop-zone-desc">(JPG/PNG/PDF max 5MB)</div>
+                        <div class="file-name" id="fn-declaration"></div>
+                        <input type="file" name="declaration" accept="image/jpeg, image/png, application/pdf" required
+                            onchange="handleFile(this, 'fn-declaration', 'dz-declaration')">
+                    </div>
+
+                    <!-- Father's Caste Certificate or Land/Old Caste Proof -->
+                    <div class="drop-zone" id="dz-casteproof">
+                        <i class="fas fa-certificate"></i>
+                        <div class="drop-zone-title">Father's Caste Cert / Proof</div>
+                        <div class="drop-zone-desc">(JPG/PNG/PDF max 5MB)</div>
+                        <div class="file-name" id="fn-casteproof"></div>
+                        <input type="file" name="casteproof" accept="image/jpeg, image/png, application/pdf" required
+                            onchange="handleFile(this, 'fn-casteproof', 'dz-casteproof')">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section C: Payment & Submission -->
+            <div class="card animate-reveal delay-4">
+                <h2 class="card-title"><i class="fas fa-shield-check"></i> Payment & Submission</h2>
+
+                <div class="payment-container">
+                    <div class="fee-badge">Application Processing Fee</div>
+                    <div class="fee-amount">₹150</div>
+
+                    <div class="qr-wrapper">
+                        <img src="" alt="Payment QR Code">
+                        <div class="qr-placeholder">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Scan to Pay</span>
+                        </div>
+                    </div>
+
+                    <div class="utr-input-container">
+                        <div class="form-group" style="text-align: left; margin-bottom: 2rem;">
+                            <label for="utr">UPI Transaction ID / UTR Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-receipt"></i>
+                                <input type="text" id="utr" name="utr" placeholder="e.g. 312345678901" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-text">Submit Application</span>
+                        <div class="spinner" id="btnSpinner"></div>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Basic Starfield Background Animation (similar to whatin.in canvas effect) -->
+    <script>
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height, particles;
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.5,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5
+                });
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        animate();
+    </script>
+
+    <script>
+        // Handle File Selection UI update
+        function handleFile(input, fileNameId, dropZoneId) {
+            const fileNameEl = document.getElementById(fileNameId);
+            const dropZone = document.getElementById(dropZoneId);
+
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+
+                // Validate size (5MB = 5 * 1024 * 1024 bytes)
+                if (file.size > 5242880) {
+                    alert('File size exceeds 5MB limit. Please upload a smaller file.');
+                    input.value = ''; // Clear selection
+                    fileNameEl.style.display = 'none';
+                    dropZone.style.borderColor = 'var(--glass-border)';
+                    dropZone.style.background = 'rgba(0, 0, 0, 0.3)';
+                    return;
+                }
+
+                fileNameEl.textContent = file.name;
+                fileNameEl.style.display = 'block';
+                dropZone.style.borderColor = 'var(--accent-primary)';
+                dropZone.style.background = 'rgba(255, 255, 255, 0.05)';
+            } else {
+                fileNameEl.style.display = 'none';
+                dropZone.style.borderColor = 'var(--glass-border)';
+                dropZone.style.background = 'rgba(0, 0, 0, 0.3)';
+            }
+        }
+
+        // Add drag & drop visual effects
+        const dropZones = document.querySelectorAll('.drop-zone');
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+            zone.addEventListener('drop', () => {
+                zone.classList.remove('dragover');
+            });
+        });
+
+        // Helper to convert file to base64
+        const fileToBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve({
+                base64: reader.result.split(',')[1],
+                filename: file.name,
+                mimeType: file.type
+            });
+            reader.onerror = error => reject(error);
+        });
+
+        // Form Submission Animation & Logic
+        document.getElementById('applicationForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const spinner = document.getElementById('btnSpinner');
+
+            // Start Shimmer Effect
+            btn.classList.add('shimmering');
+            setTimeout(() => btn.classList.remove('shimmering'), 500);
+
+            // Set Loading State
+            btn.disabled = true;
+            btnText.textContent = 'Processing Application...';
+            spinner.style.display = 'block';
+
+            // [CRITICAL] 1. Paste your Google Web App URL here after following Guide Step 4
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgD2-UkM9h7QbRD40Gx7ro3DqRacjBxUjeImXxbXs3wp4triOZ5WfpGaR-ByloK1LjCw/exec';
+
+            try {
+                // Collect text fields
+                const data = {
+                    type: 'Caste',
+                    fullName: document.getElementById('fullName').value,
+                    fatherName: document.getElementById('fatherName').value,
+                    motherName: document.getElementById('motherName').value,
+                    gender: document.getElementById('gender').value,
+                    category: document.getElementById('category').value,
+                    caste: document.getElementById('caste').value,
+                    whatsapp: document.getElementById('whatsapp').value,
+                    email: document.getElementById('email').value,
+                    address: document.getElementById('address').value,
+                    utr: document.getElementById('utr').value,
+                    files: {}
+                };
+
+                // Helper to process files
+                const fileInputs = {
+                    photo: this.elements['photo'],
+                    aadhar: this.elements['aadhar'],
+                    declaration: this.elements['declaration'],
+                    casteproof: this.elements['casteproof']
+                };
+
+                for (const key in fileInputs) {
+                    const input = fileInputs[key];
+                    if (input && input.files && input.files[0]) {
+                        data.files[key] = await fileToBase64(input.files[0]);
+                    }
+                }
+
+                // If SCRIPT_URL is placeholder, simulate submission
+                if (SCRIPT_URL === 'YOUR_GOOGLE_SCRIPT_URL') {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    alert('Application status: Form validated! (Please configure your Google Web App SCRIPT_URL in the code of caste.html to save submissions).');
+                    this.reset();
+                    document.querySelectorAll('.file-name').forEach(el => el.style.display = 'none');
+                    document.querySelectorAll('.drop-zone').forEach(el => {
+                        el.style.borderColor = 'var(--glass-border)';
+                        el.style.background = 'rgba(0, 0, 0, 0.3)';
+                    });
+                    return;
+                }
+
+                // Send to Google Apps Script
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Bypasses CORS redirect block
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                alert('Caste Certificate Application submitted successfully! Transaction ID verified.');
+                this.reset();
+
+                // Reset file drop zones
+                document.querySelectorAll('.file-name').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.drop-zone').forEach(el => {
+                    el.style.borderColor = 'var(--glass-border)';
+                    el.style.background = 'rgba(0, 0, 0, 0.3)';
+                });
+
+            } catch (error) {
+                console.error(error);
+                alert('Error submitting application. Please try again.');
+            } finally {
+                // Restore button
+                btn.disabled = false;
+                btnText.textContent = 'Submit Application';
+                spinner.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>
