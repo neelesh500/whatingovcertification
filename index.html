@@ -157,33 +157,50 @@
         }
 
         .dashboard-card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: var(--radius-xxl);
-            padding: 3rem 2rem;
+            padding: 3.5rem 2.2rem;
             text-align: center;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 1.2rem;
+            gap: 1.25rem;
             text-decoration: none;
             color: inherit;
             cursor: pointer;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
         }
 
-        .dashboard-card:hover {
+        /* Specific card hover highlights and glows */
+        .dashboard-card.domicile-card:hover {
             transform: translateY(-8px);
-            border-color: var(--accent-primary);
-            background: rgba(255, 255, 255, 0.05);
-            box-shadow: var(--card-hover-shadow);
+            border-color: #38bdf8;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.35), 0 20px 45px rgba(0, 0, 0, 0.6);
+        }
+
+        .dashboard-card.caste-card:hover {
+            transform: translateY(-8px);
+            border-color: #c084fc;
+            background: linear-gradient(135deg, rgba(192, 132, 252, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+            box-shadow: 0 0 30px rgba(192, 132, 252, 0.35), 0 20px 45px rgba(0, 0, 0, 0.6);
+        }
+
+        .dashboard-card.income-card:hover {
+            transform: translateY(-8px);
+            border-color: #facc15;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+            box-shadow: 0 0 30px rgba(250, 204, 21, 0.35), 0 20px 45px rgba(0, 0, 0, 0.6);
         }
 
         .dashboard-card .icon-wrapper {
-            width: 80px;
-            height: 80px;
+            width: 85px;
+            height: 85px;
             border-radius: var(--radius-xl);
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -191,66 +208,117 @@
             align-items: center;
             justify-content: center;
             margin-bottom: 0.5rem;
-            transition: all 0.4s ease;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .dashboard-card:hover .icon-wrapper {
-            background: var(--accent-gradient);
-            border-color: var(--accent-primary);
-            transform: scale(1.05);
+        /* Target hover icon coloring */
+        .dashboard-card.domicile-card:hover .icon-wrapper {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            transform: scale(1.06);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .dashboard-card.caste-card:hover .icon-wrapper {
+            background: #c084fc;
+            border-color: #c084fc;
+            transform: scale(1.06);
+            box-shadow: 0 0 20px rgba(192, 132, 252, 0.4);
+        }
+
+        .dashboard-card.income-card:hover .icon-wrapper {
+            background: #facc15;
+            border-color: #facc15;
+            transform: scale(1.06);
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.4);
         }
 
         .dashboard-card .icon-wrapper i {
-            font-size: 2.2rem;
+            font-size: 2.3rem;
             color: var(--text-primary);
             transition: all 0.4s ease;
         }
 
         .dashboard-card:hover .icon-wrapper i {
-            color: var(--bg-primary);
+            color: #000000;
         }
 
         .dashboard-card h3 {
-            font-size: 1.5rem;
+            font-size: 1.55rem;
             font-weight: 700;
             color: var(--text-primary);
         }
 
         .dashboard-card h4 {
             font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--accent-secondary);
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1.5px;
             margin-top: -0.5rem;
+        }
+
+        /* Individual text labels color mapping */
+        .domicile-card h4 {
+            color: #38bdf8;
+        }
+
+        .caste-card h4 {
+            color: #c084fc;
+        }
+
+        .income-card h4 {
+            color: #facc15;
         }
 
         .dashboard-card p {
             color: var(--text-secondary);
             font-size: 0.95rem;
             line-height: 1.6;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
         }
 
         .dashboard-card .action-btn {
             width: 100%;
-            padding: 1rem;
-            background: rgba(255, 255, 255, 0.05);
+            padding: 1.1rem;
+            background: rgba(255, 255, 255, 0.04);
             color: var(--text-primary);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: var(--radius-md);
             font-size: 1rem;
-            font-weight: 700;
+            font-weight: 850;
             transition: all 0.3s ease;
             margin-top: auto;
             text-align: center;
         }
 
-        .dashboard-card:hover .action-btn {
-            background: var(--accent-primary);
-            color: var(--bg-primary);
-            border-color: var(--accent-primary);
-            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15);
+        .dashboard-card.domicile-card:hover .action-btn {
+            background: #38bdf8;
+            color: #000;
+            border-color: #38bdf8;
+            box-shadow: 0 5px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .dashboard-card.caste-card:hover .action-btn {
+            background: #c084fc;
+            color: #000;
+            border-color: #c084fc;
+            box-shadow: 0 5px 20px rgba(192, 132, 252, 0.3);
+        }
+
+        .dashboard-card.income-card:hover .action-btn {
+            background: #facc15;
+            color: #000;
+            border-color: #facc15;
+            box-shadow: 0 5px 20px rgba(250, 204, 21, 0.3);
+        }
+
+
+        .gradient-text-hero {
+            background: linear-gradient(135deg, #ffffff 40%, rgba(255, 255, 255, 0.7) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
         }
     </style>
 </head>
@@ -264,7 +332,7 @@
 
         <!-- Header -->
         <div class="page-header">
-            <h1>Certificate Application Dashboard</h1>
+            <h1 class="gradient-text-hero">Certificate Application Dashboard</h1>
             <p>Select a certificate type below to proceed with your verification and online application.</p>
         </div>
 
@@ -272,7 +340,7 @@
         <div class="dashboard-grid animate-reveal delay-2">
 
             <!-- Domicile Card -->
-            <a href="domicile.html" class="dashboard-card">
+            <a href="domicile.html" class="dashboard-card domicile-card">
                 <div class="icon-wrapper">
                     <i class="fas fa-house-chimney"></i>
                 </div>
@@ -284,7 +352,7 @@
             </a>
 
             <!-- Caste Card -->
-            <a href="caste.html" class="dashboard-card">
+            <a href="caste.html" class="dashboard-card caste-card">
                 <div class="icon-wrapper">
                     <i class="fas fa-users-rectangle"></i>
                 </div>
@@ -296,7 +364,7 @@
             </a>
 
             <!-- Income Card -->
-            <a href="income.html" class="dashboard-card">
+            <a href="income.html" class="dashboard-card income-card">
                 <div class="icon-wrapper">
                     <i class="fas fa-indian-rupee-sign"></i>
                 </div>
@@ -307,53 +375,74 @@
                 <div class="action-btn">Apply for Income</div>
             </a>
 
+
         </div>
     </div>
 
-    <!-- Basic Starfield Background Animation (similar to whatin.in canvas effect) -->
+    <!-- Canvas Node Network Script -->
     <script>
         const canvas = document.getElementById('bgCanvas');
         const ctx = canvas.getContext('2d');
+        let width, height, nodes;
 
-        let width, height, particles;
-
-        function init() {
+        function initNodes() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
-            particles = [];
-
-            for (let i = 0; i < 100; i++) {
-                particles.push({
+            nodes = [];
+            const nodeCount = Math.min(Math.floor((width * height) / 12000), 80);
+            for (let i = 0; i < nodeCount; i++) {
+                nodes.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    radius: Math.random() * 1.5,
+                    radius: Math.random() * 2 + 1,
                     vx: (Math.random() - 0.5) * 0.5,
                     vy: (Math.random() - 0.5) * 0.5
                 });
             }
         }
 
-        function animate() {
-            requestAnimationFrame(animate);
+        function animateNodes() {
+            requestAnimationFrame(animateNodes);
             ctx.clearRect(0, 0, width, height);
 
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-            particles.forEach(p => {
-                p.x += p.vx;
-                p.y += p.vy;
+            // Connect close nodes (constellation effect)
+            const connectionDistance = 110;
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
 
-                if (p.x < 0 || p.x > width) p.vx *= -1;
-                if (p.y < 0 || p.y > height) p.vy *= -1;
+                    if (dist < connectionDistance) {
+                        const alpha = (1 - (dist / connectionDistance)) * 0.18;
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw individual nodes
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            nodes.forEach(n => {
+                n.x += n.vx;
+                n.y += n.vy;
+
+                if (n.x < 0 || n.x > width) n.vx *= -1;
+                if (n.y < 0 || n.y > height) n.vy *= -1;
 
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
                 ctx.fill();
             });
         }
 
-        window.addEventListener('resize', init);
-        init();
-        animate();
+        window.addEventListener('resize', initNodes);
+        initNodes();
+        animateNodes();
     </script>
 </body>
 

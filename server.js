@@ -14,29 +14,23 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static frontend files
 app.use(express.static(__dirname));
 
-// Storage settings for Multer (Uploaded files)
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        // Organize files under subfolders named by applicant's Whatsapp or UTR
-        const sanitizeHeader = (req.body.utr || 'general').replace(/[^a-zA-Z0-9]/g, '');
-        const uploadPath = path.join(__dirname, 'uploads', sanitizeHeader);
-        if (!fs.existsSync(uploadPath)) {
-            fs.mkdirSync(uploadPath, { recursive: true });
-        }
-        cb(null, uploadPath);
-    },
-    filename: function (req, file, cb) {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
-    }
-});
+// Initialize uploads directories
+const uploadsDir = path.join(__dirname, 'uploads');
+const tmpDir = path.join(uploadsDir, 'tmp');
+if (!fs.existsSync(tmpDir)) {
+    fs.mkdirSync(tmpDir, { recursive: true });
+}
 
-const upload = multer({ 
-    storage: storage,
+// Serve uploads folder static assets
+app.use('/uploads', express.static(uploadsDir));
+
+// Multer configured to write to the temp directory
+const upload = multer({
+    dest: tmpDir,
     limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
 });
 
-// JSON file to store database submissions
+// JSON file to store global database submissions
 const DB_FILE = path.join(__dirname, 'submissions.json');
 
 function saveSubmission(data) {
@@ -48,39 +42,70 @@ function saveSubmission(data) {
             submissions = [];
         }
     }
-    submissions.push({
-        id: Date.now(),
-        submittedAt: new Date().toISOString(),
-        ...data
-    });
+    submissions.push(data);
     fs.writeFileSync(DB_FILE, JSON.stringify(submissions, null, 4));
 }
 
-// 1. Submit Domicile Application
-app.post('/api/submit-domicile', upload.fields([
-    { name: 'photo', maxCount: 1 },
-    { name: 'aadhar', maxCount: 1 },
-    { name: 'marksheet10', maxCount: 1 },
-    { name: 'marksheet12', maxCount: 1 }
-]), (req, res) => {
-    try {
-        const filesInfo = {};
-        for (const fieldName in req.files) {
-            filesInfo[fieldName] = path.relative(__dirname, req.files[fieldName][0].path);
+// Common processor for all certificate submissions
+function processSubmission(type, req) {
+    const timestamp = Date.now();
+    const fullName = (req.body.fullName || req.body.name || 'unknown').trim();
+    const timeSlot = (req.body.timeSlot || req.body.slot || 'none').trim();
+
+    // Sanitize parameters for folder creation to prevent directory traversal
+    const sanitizedName = fullName.replace(/[^a-zA-Z0-9-_]/g, '_');
+    const sanitizedSlot = timeSlot.replace(/[^a-zA-Z0-9-_]/g, '_');
+    const folderName = `${sanitizedName}_${sanitizedSlot}_${timestamp}`;
+    const userFolder = path.join(uploadsDir, folderName);
+
+    if (!fs.existsSync(userFolder)) {
+        fs.mkdirSync(userFolder, { recursive: true });
+    }
+
+    const filesInfo = {};
+    if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+            const ext = path.extname(file.originalname);
+            const filename = `${file.fieldname}${ext}`;
+            const targetPath = path.join(userFolder, filename);
+            fs.renameSync(file.path, targetPath);
+            // Save accessible relative path
+            filesInfo[file.fieldname] = `/uploads/${folderName}/${filename}`;
         }
+    }
 
-        const submissionData = {
-            type: 'Domicile',
-            fullName: req.body.fullName,
-            whatsapp: req.body.whatsapp,
-            email: req.body.email,
-            address: req.body.address,
-            utr: req.body.utr,
-            files: filesInfo
-        };
+    // Build unified JSON response for this user
+    const submissionData = {
+        id: timestamp,
+        submittedAt: new Date().toISOString(),
+        type: type,
+        fullName: fullName,
+        name: fullName,       // Included duplicate keys mapping as requested
+        timeSlot: timeSlot,
+        slot: timeSlot,       // Included duplicate keys mapping as requested
+        ...req.body,
+        files: filesInfo,
+        folderName: folderName,
+        folderPath: `/uploads/${folderName}`
+    };
 
-        saveSubmission(submissionData);
-        res.json({ success: true, message: 'Domicile application received successfully!' });
+    // Save data.json inside the user folder
+    fs.writeFileSync(
+        path.join(userFolder, 'data.json'),
+        JSON.stringify(submissionData, null, 4)
+    );
+
+    // Save to the global entries backup
+    saveSubmission(submissionData);
+
+    return submissionData;
+}
+
+// 1. Submit Domicile Application
+app.post('/api/submit-domicile', upload.any(), (req, res) => {
+    try {
+        const submission = processSubmission('Domicile', req);
+        res.json({ success: true, message: 'Domicile application received successfully!', data: submission });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server error processing application.' });
@@ -88,77 +113,83 @@ app.post('/api/submit-domicile', upload.fields([
 });
 
 // 2. Submit Caste Application
-app.post('/api/submit-caste', upload.fields([
-    { name: 'photo', maxCount: 1 },
-    { name: 'aadhar', maxCount: 1 },
-    { name: 'declaration', maxCount: 1 },
-    { name: 'casteproof', maxCount: 1 }
-]), (req, res) => {
+app.post('/api/submit-caste', upload.any(), (req, res) => {
     try {
-        const filesInfo = {};
-        for (const fieldName in req.files) {
-            filesInfo[fieldName] = path.relative(__dirname, req.files[fieldName][0].path);
-        }
-
-        const submissionData = {
-            type: 'Caste',
-            fullName: req.body.fullName,
-            fatherName: req.body.fatherName,
-            motherName: req.body.motherName,
-            gender: req.body.gender,
-            category: req.body.category,
-            caste: req.body.caste,
-            whatsapp: req.body.whatsapp,
-            email: req.body.email,
-            address: req.body.address,
-            utr: req.body.utr,
-            files: filesInfo
-        };
-
-        saveSubmission(submissionData);
-        res.json({ success: true, message: 'Caste application received successfully!' });
+        const submission = processSubmission('Caste', req);
+        res.json({ success: true, message: 'Caste application received successfully!', data: submission });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ success: false, message: 'Server error processing application.' });
+        res.status(500).json({ success: false, message: 'Server error processing caste application.' });
     }
 });
 
 // 3. Submit Income Application
-app.post('/api/submit-income', upload.fields([
-    { name: 'photo', maxCount: 1 },
-    { name: 'aadhar', maxCount: 1 },
-    { name: 'declaration', maxCount: 1 },
-    { name: 'incomeproof', maxCount: 1 }
-]), (req, res) => {
+app.post('/api/submit-income', upload.any(), (req, res) => {
     try {
-        const filesInfo = {};
-        for (const fieldName in req.files) {
-            filesInfo[fieldName] = path.relative(__dirname, req.files[fieldName][0].path);
-        }
-
-        const submissionData = {
-            type: 'Income',
-            fullName: req.body.fullName,
-            fatherName: req.body.fatherName,
-            motherName: req.body.motherName,
-            whatsapp: req.body.whatsapp,
-            email: req.body.email,
-            occupation: req.body.occupation,
-            annualIncome: req.body.annualIncome,
-            incomeSource: req.body.incomeSource,
-            address: req.body.address,
-            utr: req.body.utr,
-            files: filesInfo
-        };
-
-        saveSubmission(submissionData);
-        res.json({ success: true, message: 'Income application received successfully!' });
+        const submission = processSubmission('Income', req);
+        res.json({ success: true, message: 'Income application received successfully!', data: submission });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ success: false, message: 'Server error processing application.' });
+        res.status(500).json({ success: false, message: 'Server error processing income application.' });
+    }
+});
+
+// 4. Submit Unified Assistance Application
+app.post('/api/submit-assistance', upload.any(), (req, res) => {
+    try {
+        let certType = req.body.certificateType || 'Assistance';
+        certType = certType.charAt(0).toUpperCase() + certType.slice(1);
+        const submission = processSubmission(`${certType} (Assistance)`, req);
+        res.json({ success: true, message: 'Assistance portal application received successfully!', data: submission });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server error processing assistance application.' });
+    }
+});
+
+// Admin Route serving HTML dashboard UI
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+// Endpoint retrieving all submissions dynamically scanned from relative folders
+app.get('/api/admin/submissions', (req, res) => {
+    try {
+        if (!fs.existsSync(uploadsDir)) {
+            return res.json([]);
+        }
+
+        const dirs = fs.readdirSync(uploadsDir);
+        const submissions = [];
+
+        for (const dirName of dirs) {
+            if (dirName === 'tmp' || dirName === 'general') continue;
+            const dirPath = path.join(uploadsDir, dirName);
+            const stat = fs.statSync(dirPath);
+            if (stat.isDirectory()) {
+                const jsonPath = path.join(dirPath, 'data.json');
+                if (fs.existsSync(jsonPath)) {
+                    try {
+                        const content = fs.readFileSync(jsonPath, 'utf8');
+                        const data = JSON.parse(content);
+                        submissions.push(data);
+                    } catch (e) {
+                        console.error(`Error reading data.json in ${dirName}:`, e);
+                    }
+                }
+            }
+        }
+
+        // Sort: Most recent submissions first
+        submissions.sort((a, b) => b.id - a.id);
+        res.json(submissions);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to scan submission registry directories.' });
     }
 });
 
 app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT}`);
+    console.log(`Admin dashboard available at http://localhost:${PORT}/admin`);
 });

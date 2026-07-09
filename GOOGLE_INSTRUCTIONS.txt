@@ -1,128 +1,198 @@
 ========================================================================
-             GOOGLE SHEETS & GOOGLE DRIVE INTEGRATION GUIDE
+             WHATIN CERTIFICATE ASSISTANCE PORTAL
+      GOOGLE SHEETS & APPS SCRIPT INTEGRATION GUIDE
 ========================================================================
 
-यह सेटअप आपके सभी फॉर्म सबमिशन को 24x7 ऑनलाइन बिना किसी खर्चे के सेव करेगा:
-* यूजर द्वारा भरे गए सभी विवरण सीधे आपकी Google Sheet में एक नई रो (row) के रूप में चले जाएंगे।
-* उनके द्वारा अपलोड किए गए दस्तावेज (Aadhar, Photo) आपकी Google Drive में पेमेंट UTR नंबर के नाम से बने फोल्डर में सेव हो जाएंगे और उसका लिंक भी Google Sheet में आ जाएगा।
+This guide explains how to set up a 100% free cloud backend using Google Drive
+and Google Sheets for receiving applicant details, text fields, and document uploads.
 
 ------------------------------------------------------------------------
-STEP 1: Google Sheet और Google Drive फोल्डर बनाएं
+STEP 1: Create a Google Drive Storage Folder
 ------------------------------------------------------------------------
-1. अपने Google Drive (https://drive.google.com/) पर जाएं।
-2. एक नया फोल्डर बनाएं, जैसे: "WHATIN Certificate Submissions"।
-3. उस फोल्डर के अंदर एक नई Google Sheet बनाएं, जैसे: "Application Database"।
-4. अब, Google Drive में बनाए गए फोल्डर ("WHATIN Certificate Submissions") का URL/Address बार से ID कॉपी करें।
-   (उदाहरण के लिए, यदि URL: `https://drive.google.com/drive/folders/1aBcDeFgHiJkLmNoPqRsTuVwXyZ` है, तो ID `1aBcDeFgHiJkLmNoPqRsTuVwXyZ` है।)
+1. Go to Google Drive (https://drive.google.com).
+2. Create a new folder named "WHATIN Certificate Uploads".
+3. Open this folder, copy its folder ID from the URL:
+   Example URL: https://drive.google.com/drive/folders/1A2B3C4D5E6F7G8H9I0J...
+   Folder ID: 1A2B3C4D5E6F7G8H9I0J... (Save this ID).
 
 ------------------------------------------------------------------------
-STEP 2: Apps Script कोड लोड करें
+STEP 2: Create the Google Spreadsheet
 ------------------------------------------------------------------------
-1. अपनी Google Sheet को खोलें।
-2. ऊपर मेनू बार में Extension -> Apps Script पर क्लिक करें।
-3. वहां पहले से लिखे कोड को मिटा दें और नीचे दिए गए Apps Script कोड को कॉपी करके पेस्ट करें:
+1. Create a new Google Spreadsheet (https://sheets.new).
+2. Name it "WHATIN Certificate Registry".
+3. The script below will automatically append rows containing fields in this order:
+   - Registration Date / Time
+   - Application Type
+   - Applicant Full Name
+   - Father's/Guardian's Name
+   - Mother's Name (Caste/Income only)
+   - WhatsApp Number
+   - Email Address
+   - Gender (Caste only)
+   - Category (Caste only)
+   - Caste (Jati)
+   - Sub-Caste (Up-Jati)
+   - Occupation (Income only)
+   - Annual Income (Income only)
+   - Income Source (Income only)
+   - College Name
+   - Branch / Course Name
+   - Preferred Calling Time Slot
+   - Address
+   - Speed/Processing Plan
+   - UTR / Transaction ID
+   - Photo File Link
+   - Aadhar File Link
+   - 10th Marksheet/File Link
+   - 12th Marksheet/Self-Dec Link
+   - Caste/Income Proof Link
+   - Payment Screenshot Link
 
------------------------ [COPY CODE BELOW THIS LINE] -----------------------
+------------------------------------------------------------------------
+STEP 3: Write Google Apps Script Code
+------------------------------------------------------------------------
+1. In your newly created Google Sheet, click Extensions > Apps Script.
+2. Replace all existing code in the editor with this script:
+
+```javascript
+// Replace this with your actual Google Drive Folder ID from Step 1
+const FOLDER_ID = "YOUR_GOOGLE_DRIVE_FOLDER_ID_HERE";
+
+// OPTIONAL: If you created a standalone script from script.google.com
+// instead of Extensions > Apps Script in the sheet, paste your Google Sheet ID below:
+const SPREADSHEET_ID = ""; // e.g. "1A2B3C4D..." (Leave empty if bound)
+
 function doPost(e) {
   try {
-    var data = JSON.parse(e.postData.contents);
+    const requestData = JSON.parse(e.postData.contents);
     
-    // 1. Get the Google Sheet
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    
-    // 2. Setup or get the files folder
-    // *** [CRITICAL] REPLACE the ID below with your Google Drive Parent Folder ID from Step 1 ***
-    var PARENT_FOLDER_ID = "YOUR_PARENT_FOLDER_ID_HERE";
-    
-    var parentFolder;
-    try {
-      parentFolder = DriveApp.getFolderById(PARENT_FOLDER_ID);
-    } catch(err) {
-      parentFolder = DriveApp.getRootFolder();
+    // 1. Get the target spreadsheet and sheet/tab safely
+    let ss;
+    if (typeof SPREADSHEET_ID !== 'undefined' && SPREADSHEET_ID && SPREADSHEET_ID !== "") {
+      ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    } else {
+      ss = SpreadsheetApp.getActiveSpreadsheet();
     }
     
-    // Create a unique subfolder for this applicant based on Name + UTR + unique Unix Timestamp
-    var timestamp = new Date().getTime();
-    var subfolderName = (data.fullName || "Applicant").replace(/[^a-zA-Z0-9]/g, "") + "_" + (data.utr || "General").replace(/[^a-zA-Z0-9]/g, "") + "_" + timestamp;
-    var folder = parentFolder.createFolder(subfolderName);
+    if (!ss) {
+      throw new Error("Spreadsheet not found. Please bind the script to your Sheet (Extensions > Apps Script) or set your SPREADSHEET_ID.");
+    }
     
-    var fileUrls = {};
-    if (data.files) {
-      for (var key in data.files) {
-        var fileData = data.files[key];
-        if (fileData && fileData.base64) {
-          var decoded = Utilities.base64Decode(fileData.base64);
-          var blob = Utilities.newBlob(decoded, fileData.mimeType, fileData.filename);
-          var file = folder.createFile(blob);
-          fileUrls[key] = file.getUrl();
+    let sheet = ss.getSheets()[0];
+    if (!sheet) {
+      sheet = ss.insertSheet();
+    }
+    
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const timestamp = new Date();
+    const fileUrls = {};
+
+    // 2. Process and save base64 uploads into Google Drive folder
+    if (requestData.files) {
+      for (const key in requestData.files) {
+        try {
+          const fileInfo = requestData.files[key];
+          if (fileInfo && fileInfo.base64) {
+            const bytes = Utilities.base64Decode(fileInfo.base64);
+            const blob = Utilities.newBlob(bytes, fileInfo.mimeType, fileInfo.filename);
+            const file = folder.createFile(blob);
+            file.setSharing(DriveApp.Access.ANYONE, DriveApp.Permission.VIEW);
+            fileUrls[key] = file.getUrl();
+          } else {
+            fileUrls[key] = "";
+          }
+        } catch (fileErr) {
+          fileUrls[key] = "Error saving file: " + fileErr.toString();
         }
       }
     }
-    
-    // 3. Save details to Google Sheet Row
-    // Columns: Date, Type, Name, Father's Name, Mother's Name, Whatsapp, Email, Occupation, Annual Income, Primary Source, Category, Caste, Address, UTR, Photo Link, Aadhar Link, Decl Link, Proof Link
+
+    // 3. Extract incoming values
+    const type = requestData.type || "Assistance";
+    const fullName = requestData.fullName || "";
+    const fatherName = requestData.fatherName || "";
+    const motherName = requestData.motherName || "";
+    const whatsapp = requestData.whatsapp || "";
+    const email = requestData.email || "";
+    const gender = requestData.gender || "";
+    const category = requestData.category || "";
+    const caste = requestData.caste || "";
+    const subCaste = requestData.subCaste || "";
+    const occupation = requestData.occupation || "";
+    const annualIncome = requestData.annualIncome || "";
+    const incomeSource = requestData.incomeSource || "";
+    const collegeName = requestData.collegeName || "";
+    const branchName = requestData.branchName || "";
+    const timeSlot = requestData.timeSlot || "";
+    const address = requestData.address || "";
+    const processingPlan = requestData.processingPlan || "";
+    const utr = requestData.utr || "";
+
+    // 4. Append to the Google Spreadsheet Row
     sheet.appendRow([
-      new Date(),
-      data.type || "",
-      data.fullName || "",
-      data.fatherName || "",
-      data.motherName || "",
-      data.whatsapp || "",
-      data.email || "",
-      data.occupation || "",
-      data.annualIncome || "",
-      data.incomeSource || "",
-      data.category || "",
-      data.caste || "",
-      data.address || "",
-      data.utr || "",
+      timestamp,
+      type,
+      fullName,
+      fatherName,
+      motherName,
+      whatsapp,
+      email,
+      gender,
+      category,
+      caste,
+      subCaste,
+      occupation,
+      annualIncome,
+      incomeSource,
+      collegeName,
+      branchName,
+      timeSlot,
+      address,
+      processingPlan,
+      utr,
       fileUrls.photo || "",
       fileUrls.aadhar || "",
       fileUrls.declaration || fileUrls.marksheet10 || "",
-      fileUrls.incomeproof || fileUrls.casteproof || fileUrls.marksheet12 || ""
+      fileUrls.marksheet12 || "",
+      fileUrls.incomeproof || fileUrls.casteproof || "",
+      fileUrls.screenshot || ""
     ]);
-    
-    return ContentService.createTextOutput(JSON.stringify({ success: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (error) {
-    return ContentService.createTextOutput(JSON.stringify({ success: false, error: error.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "success",
+      message: "Application logged successfully!"
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      error: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
   }
 }
------------------------ [COPY CODE ABOVE THIS LINE] -----------------------
-
-4. कोड पेस्ट करने के बाद `var PARENT_FOLDER_ID = "YOUR_PARENT_FOLDER_ID_HERE";` लाइन में अपनी असली Google Drive फोल्डर ID डालें।
-5. ऊपर दिए गए Save icon (फ्लॉपी डिस्क) पर क्लिक करके कोड सेव करें।
+```
 
 ------------------------------------------------------------------------
-STEP 3: वेब ऐप (Web App) के रूप में डिप्लॉय करें
+STEP 4: Deploy and Obtain the Web App SCRIPT_URL
 ------------------------------------------------------------------------
-1. Apps Script स्क्रीन में ऊपर दाईं ओर "Deploy" -> "New deployment" पर क्लिक करें।
-2. Select type के बगल में गियर आइकॉन (settings) पर क्लिक करके "Web app" चुनें।
-3. विवरण (Description) में "WHATIN Certificate API" लिखें।
-4. "Execute as" को **"Me (your-email@gmail.com)"** के रूप में रहने दें।
-5. **[महत्वपूर्ण]** "Who has access" को बदलकर **"Anyone"** सेट करें। (यह जरूरी है ताकि कोई भी वेबसाइट खोलकर डेटा भेज सके)।
-6. "Deploy" बटन पर क्लिक करें।
-7. गूगल आपसे Permissions एक्सेस मांगेगा। "Authorize Access" पर क्लिक करें और अपने ईमेल अकाउंट को अनुमति दें (यदि "Google hasn't verified this app" की चेतावनी आए, तो "Advanced" पर क्लिक करके "Go to Untitled project (unsafe)" पर क्लिक करें)।
-8. Deployment सफल होने के बाद आपको एक **Web app URL** मिलेगा, जैसे:
-   `https://script.google.com/macros/s/AKfycbz.../exec`
-   इस URL को कॉपी कर लें।
+1. Click the Deploy button in the top right of Apps Script, select New deployment.
+2. Select Web app as the type.
+3. Configure the settings:
+   - Description: "WHATIN Certificate Registry Web App"
+   - Execute as: "Me (your-email@gmail.com)"
+   - Who has access: "Anyone" (This is crucial, or submissions will fail).
+4. Click Deploy, authorize any permissions requested by Google.
+5. Copy the generated Web App URL (ends in `/exec`).
+6. Update the `SCRIPT_URL` variable in your site files:
+   - `domicile.html`
+   - `caste.html`
+   - `income.html`
+   - `assistance.html`
 
 ------------------------------------------------------------------------
-STEP 4: HTML फाइल्स में URL अपडेट करें
+TESTING & VERIFICATION
 ------------------------------------------------------------------------
-अब अपनी वेबसाइट की HTML फाइल्स खोलें और नीचे बताई गई जगह पर अपना Web app URL पेस्ट करें:
-
-1. Domicile Form (`domicile.html`):
-   * लाइन ~820 के आसपास खोजें: `const SCRIPT_URL = 'YOUR_GOOGLE_SCRIPT_URL';`
-   * 'YOUR_GOOGLE_SCRIPT_URL' को हटाकर अपना असली Apps Script Web App URL डालें।
-
-2. Caste Form (`caste.html`):
-   * लाइन ~870 के आसपास खोजें: `const SCRIPT_URL = 'YOUR_GOOGLE_SCRIPT_URL';`
-   * 'YOUR_GOOGLE_SCRIPT_URL' को हटाकर अपना असली Web app URL डालें।
-
-3. Income Form (`income.html`):
-   * लाइन ~870 के आसपास खोजें: `const SCRIPT_URL = 'YOUR_GOOGLE_SCRIPT_URL';`
-   * 'YOUR_GOOGLE_SCRIPT_URL' को हटाकर अपना असली Web app URL डालें।
-
-काम पूरा हो गया! अब जब भी कोई फॉर्म भरेगा, डेटा और संलग्न फाइल्स 24x7 सीधे आपकी गूगल ड्राइव और गूगल शीट में हमेशा के लिए सुरक्षित रूप से सेव होंगी!
+Submit a test form from any certificate page. Upon successful submission:
+1. A new row will list the student, college name, branch, slot time, and details.
+2. The custom files will render direct view URL links to Google Drive storage.
+3. Easy filtering/sorting can be set up in Sheets to count student density by College/Branch!
